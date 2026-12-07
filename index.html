@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>스마트기기 대여 UML 발표</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=Nanum+Gothic+Coding:wght@400;700&display=swap">
+<style>
+/* VOICE work: a class presentation on software design, exact and calm
+   IDEA an engineering datasheet: each slide a sheet with a cobalt title strip
+   PICTURE the two UML diagrams themselves, large and zoomable; a route of stations for the system flow
+   COLOUR white sheet, black ink, cobalt #1240e0 strip, pale #eef2ff zones; night #0a0d18
+   TYPE Space Grotesk 600 for codes and numbers + IBM Plex Sans KR for Korean
+   LAYOUT 16:9 sheet centred, control bar below; under 760px sheets become scrolling pages */
+:root{color-scheme:light dark;--bg:light-dark(#dfe3ec,#05070d);--sheet:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--mute:light-dark(#4a5262,#a3abbd);--co:#1240e0;--zone:light-dark(#eef2ff,#141b33);--line:light-dark(#c9d1e6,#2a3352);--hi:light-dark(#d92d5a,#ff7a9a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow:hidden;display:flex;flex-direction:column}
+.num{font-family:"Space Grotesk","IBM Plex Sans KR",sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.deck{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+.deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;gap:10px}
+.frame{width:min(100%,calc((100svh - 100px) * 16 / 9));aspect-ratio:16/9;background:var(--sheet);container-type:inline-size;display:flex;flex-direction:column;box-shadow:0 1px 0 var(--line),0 8px 24px rgb(0 0 0 / .12);overflow:hidden}
+.strip{background:var(--co);color:#fff;padding:1.6cqw 3.2cqw 1.4cqw;display:flex;align-items:baseline;justify-content:space-between;gap:2cqw}
+.strip h2{margin:0;font-size:2.9cqw;line-height:1.1;letter-spacing:-.02em;font-weight:700}
+.strip .pg{font-size:1.25cqw;opacity:.8;white-space:nowrap}
+.body{flex:1;padding:2.2cqw 3.2cqw 2.4cqw;font-size:1.42cqw;line-height:1.5;display:flex;flex-direction:column;gap:1.4cqw;overflow:hidden}
+.lead{font-size:1.7cqw;margin:0;max-width:62em}
+.lead b{color:var(--co)}
+.grid{display:grid;gap:1.6cqw}
+.zone{background:var(--zone);padding:1.3cqw 1.5cqw}
+.zone h3{margin:0 0 .5cqw;font-size:1.6cqw;line-height:1.2}
+.zone p,.zone ul{margin:0}
+.zone ul{padding-left:1.2em}
+.tag{font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--co);white-space:nowrap}
+code{font-family:"Space Grotesk","IBM Plex Sans KR",sans-serif;font-weight:600;font-size:.95em;color:var(--co);overflow-wrap:anywhere}
+</style>
+
+<main class="deck" id="deck">
+
+<!-- 1 표지 -->
+<section class="slide" id="s1">
+<style>
+.cover{background:var(--co);color:#fff;padding:5cqw 5.5cqw;justify-content:center}
+.cover .sub{font-size:1.7cqw;opacity:.85;margin:0}
+.cover h1{font-size:5.4cqw;line-height:1.05;letter-spacing:-.025em;margin:1.2cqw 0 0;font-weight:700;text-wrap:balance}
+.cover .two{display:flex;gap:1.2cqw;flex-wrap:wrap;margin-top:2.6cqw}
+.cover .two span{border:2px solid rgb(255 255 255 / .7);padding:.6cqw 1.4cqw;font-size:1.7cqw;font-weight:600}
+.cover .meta{display:flex;justify-content:space-between;align-items:flex-end;font-size:1.5cqw;gap:2cqw;flex-wrap:wrap}
+.cover .who{border-bottom:2px solid rgb(255 255 255 / .6);min-width:18cqw;padding-bottom:.3cqw}
+.cover svg{position:absolute;right:4cqw;top:4cqw;width:30cqw;opacity:.95}
+</style>
+<div class="frame cover" style="position:relative">
+<svg viewBox="0 0 300 200" aria-hidden="true">
+<g fill="none" stroke="#fff" stroke-width="2.2">
+<circle cx="30" cy="40" r="9"/><path d="M30 49v24M16 58h28M30 73l-12 18M30 73l12 18"/>
+<ellipse cx="160" cy="45" rx="58" ry="20" fill="rgb(255 255 255 / .14)"/>
+<ellipse cx="160" cy="125" rx="58" ry="20" fill="rgb(255 255 255 / .14)"/>
+<path d="M44 62L102 48M44 68L104 118"/>
+<path d="M160 105V68" stroke-dasharray="6 4"/><path d="M153 77l7-10 7 10"/>
+<rect x="230" y="100" width="62" height="74" fill="rgb(255 255 255 / .1)"/><path d="M230 120h62M230 150h62"/>
+<path d="M218 125h12" />
+</g>
+<text x="168" y="92" fill="#fff" font-size="11" font-family="Space Grotesk">«include»</text>
+</svg>
+<div>
+<p class="sub">소프트웨어 공학 과제 · UML 다이어그램 작성하기</p>
+<h1>교내 스마트기기<br>대여 시스템</h1>
+<div class="two"><span>유스케이스 다이어그램</span><span>클래스 다이어그램</span></div>
+</div>
+</div>
+</section>
+
+<!-- 2 시스템 개요 -->
+<section class="slide" id="s2">
+<style>
+.route{position:relative;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.2cqw;margin-block:auto}
+.route::before{content:"";position:absolute;left:4%;right:4%;top:2.9cqw;height:.45cqw;background:var(--co)}
+.st{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.8cqw}
+.st .dot{width:5.8cqw;height:5.8cqw;border-radius:50%;background:var(--sheet);border:.45cqw solid var(--co);display:grid;place-items:center;font-family:"Space Grotesk";font-weight:700;font-size:1.9cqw;color:var(--co)}
+.st.warn .dot{border-color:var(--hi);color:var(--hi)}
+.st b{font-size:1.8cqw;line-height:1.25}
+.st span{font-size:1.35cqw;color:var(--mute);line-height:1.4;text-wrap:balance;word-break:keep-all}
+.who2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.6cqw}
+</style>
+<div class="frame">
+<div class="strip"><h2>시스템 개요: 조회부터 반납까지 한 흐름</h2><span class="pg num">2 / 12</span></div>
+<div class="body">
+<p class="lead">학생이 학교 소유 <b>태블릿·노트북</b>을 웹에서 조회·대여·반납하고, <b>담당교사</b>가 기기와 대여 현황을 관리하는 시스템입니다.</p>
+<div class="route">
+<div class="st"><div class="dot">1</div><b>로그인</b><span>학번·비밀번호를<br>학사 정보 시스템이 검증</span></div>
+<div class="st"><div class="dot">2</div><b>조회·대여 신청</b><span>기기와 반납 예정일 선택</span></div>
+<div class="st"><div class="dot">3</div><b>QR 확인증 발급</b><span>교사가 QR을 스캔해<br>기기 전달</span></div>
+<div class="st"><div class="dot">4</div><b>반납·점검</b><span>파손 시 '수리 중'으로 변경</span></div>
+<div class="st warn"><div class="dot">5</div><b>예약 대기</b><span>대여 가능 기기가 없을 때, 반납되면 알림</span></div>
+<div class="st warn"><div class="dot">6</div><b>연체 제한</b><span>예정일이 지나면<br>새 대여 차단</span></div>
+</div>
+<div class="who2">
+<div class="zone"><h3>사용하는 사람</h3><p>학생 · 담당교사</p></div>
+<div class="zone"><h3>연동하는 외부 시스템</h3><p>학사 정보 시스템(로그인 검증) · 알림 서비스(반납 안내, 입고 알림)</p></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 3 액터와 유스케이스 -->
+<section class="slide" id="s3">
+<style>
+.actors{grid-template-columns:repeat(4,minmax(0,1fr))}
+.actors .zone{display:flex;flex-direction:column;gap:.6cqw}
+.actors .kind{font-size:1.15cqw;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:.5cqw}
+.chips span{background:var(--sheet);border:1px solid var(--line);padding:.15cqw .7cqw;font-size:1.2cqw;white-space:nowrap}
+.uclist{grid-template-columns:repeat(4,minmax(0,1fr));gap:.8cqw 1.6cqw}
+.uclist div{border-top:2px solid var(--ink);padding-top:.5cqw;font-size:1.45cqw}
+.rel{margin-top:auto;border-left:.4cqw solid var(--co);padding-left:1.2cqw;font-size:1.4cqw}
+</style>
+<div class="frame">
+<div class="strip"><h2>액터 4개, 유스케이스 8개</h2><span class="pg num">3 / 12</span></div>
+<div class="body">
+<div class="grid actors">
+<div class="zone"><h3>학생</h3><span class="kind">주 액터</span><div class="chips"><span>로그인</span><span>기기 조회</span><span>기기 대여</span><span>예약 대기</span><span>파손 신고</span><span>기기 반납</span></div></div>
+<div class="zone"><h3>담당교사</h3><span class="kind">주 액터</span><div class="chips"><span>로그인</span><span>대여 확인</span><span>반납 처리</span><span>기기 등록·관리</span><span>연체자 조회</span></div></div>
+<div class="zone"><h3>학사 정보 시스템</h3><span class="kind">보조 액터 «system»</span><div class="chips"><span>로그인 시 사용자 검증</span></div></div>
+<div class="zone"><h3>알림 서비스</h3><span class="kind">보조 액터 «system»</span><div class="chips"><span>예약 기기 입고 알림</span><span>반납 대기자 알림</span><span>반납 독촉</span></div></div>
+</div>
+<div class="grid uclist">
+<div><span class="tag">UC-01</span> 로그인</div><div><span class="tag">UC-02</span> 기기 조회</div><div><span class="tag">UC-03</span> 기기 대여</div><div><span class="tag">UC-04</span> 예약 대기 등록</div>
+<div><span class="tag">UC-05</span> 파손 신고</div><div><span class="tag">UC-06</span> 기기 반납</div><div><span class="tag">UC-07</span> 기기 등록·관리</div><div><span class="tag">UC-08</span> 연체자 조회</div>
+</div>
+<p class="rel">UC-03 기기 대여는 UC-02 기기 조회를 <b>포함(«include»)</b>하고, UC-04 예약 대기 등록은 대여 가능한 기기가 없을 때 UC-03을 <b>확장(«extend»)</b>합니다.</p>
+</div>
+</div>
+</section>
+
+<!-- 4 유스케이스 다이어그램 -->
+<section class="slide" id="s4">
+<style>
+.diag{flex:1;display:flex;gap:2cqw;align-items:stretch;overflow:hidden}
+.pic{flex:1;background:#fff;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;cursor:zoom-in;padding:.6cqw;position:relative}
+.pic img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.pic .zm{position:absolute;right:.8cqw;bottom:.6cqw;font-size:1.1cqw;color:#4a5262;background:#fff;padding:0 .4cqw}
+.side{width:24cqw;display:flex;flex-direction:column;gap:1cqw;font-size:1.3cqw}
+.side .zone h3{font-size:1.4cqw}
+.pic.live{cursor:default}
+.ucwrap{width:100%;height:100%;display:flex;align-items:center;justify-content:center}
+.ucd{width:100%;height:100%;display:block}
+.ucd .as{stroke:#333;stroke-width:1.8;transition:stroke .3s,stroke-width .3s,opacity .3s}
+.ucd .uc ellipse{fill:#d6ecfa;stroke:#1f3b57;stroke-width:2;transition:fill .3s,stroke .3s}
+.ucd .uc,.ucd .rel,.ucd .act{transition:opacity .3s}
+.ucd .act{cursor:pointer;outline:none}
+.ucd .act circle,.ucd .act path{stroke:#222}
+.ucd .act .nm{fill:#222}
+.ucd .act:hover .nm,.ucd .act:focus-visible .nm{text-decoration:underline}
+.ucd[data-sel] .as:not(.on),.ucd[data-sel] .uc:not(.on),.ucd[data-sel] .rel:not(.on){opacity:.14}
+.ucd[data-sel] .act:not(.on){opacity:.35}
+.ucd .as.on{stroke:var(--hl);stroke-width:5}
+.ucd .uc.on ellipse{fill:color-mix(in srgb,var(--hl) 22%,#fff);stroke:var(--hl);stroke-width:3.5}
+.ucd .act.on circle,.ucd .act.on path{stroke:var(--hl);stroke-width:3.4}
+.ucd .act.on .nm{fill:var(--hl)}
+.zbtn{position:absolute;right:.8cqw;bottom:.6cqw;font:inherit;font-size:1.1cqw;padding:.3cqw .9cqw;background:#fff;color:#222;border:1px solid #c9d1e6;cursor:zoom-in}
+.acts{gap:.7cqw}
+.acts .hint{margin:0;font-size:1.15cqw;color:var(--mute)}
+.ab{all:unset;box-sizing:border-box;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.2cqw .8cqw;padding:.8cqw 1cqw;background:var(--zone);border-left:.45cqw solid var(--c,var(--line));cursor:pointer;font-size:1.15cqw;line-height:1.4;transition:background .2s}
+.ab b{font-size:1.4cqw;color:var(--ink)}
+.ab span{grid-column:1/-1;color:var(--mute)}
+.ab i{font-style:normal;font-family:"Space Grotesk",sans-serif;font-weight:600;color:var(--c);grid-row:1;grid-column:2}
+.ab:hover{background:color-mix(in srgb,var(--c,#888) 10%,var(--zone))}
+.ab:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.ab[aria-pressed=true]{background:var(--c);}
+.ab[aria-pressed=true] b,.ab[aria-pressed=true] span,.ab[aria-pressed=true] i{color:#fff}
+.ab.all{display:block;text-align:center;font-size:1.2cqw;padding:.6cqw;border-left:0;border:1px solid var(--line);background:var(--sheet)}
+.cld{width:100%;height:100%;display:block}
+.cld .cls{cursor:pointer;outline:none;transition:opacity .3s}
+.cld .cls .bx{transition:stroke .3s,stroke-width .3s,fill .3s}
+.cld .cn{transition:opacity .3s}
+.cld .cn polyline{transition:stroke .3s,stroke-width .3s}
+.cld[data-sel] .cls:not(.on),.cld[data-sel] .cn:not(.on),.cld[data-sel] .note{opacity:.15}
+.cld .cls.on .bx{stroke:#1240e0;stroke-width:4}
+.cld .cls.pk .bx{fill:#d4defc}
+.cld .cn.on polyline{stroke:#1240e0;stroke-width:3.6}
+.cld .cls:focus-visible .bx{stroke:#1240e0;stroke-width:4}
+.zoom .cld{display:block;margin:24px auto;width:min(1500px,96vw);height:auto;background:#fff}
+.zoom .ucd{display:block;margin:24px auto;width:min(1800px,96vw);height:auto;background:#fff}
+</style>
+<div class="frame">
+<div class="strip"><h2>유스케이스 다이어그램</h2><span class="pg num">4 / 12</span></div>
+<div class="body" style="padding-top:1.4cqw;padding-bottom:1.4cqw">
+<div class="diag">
+<div class="pic live" id="ucpic"><div class="ucwrap"><svg id="ucsvg" class="ucd" viewBox="0 0 1440 1040" role="img" aria-label="유스케이스 다이어그램" font-family="'IBM Plex Sans KR','Noto Sans KR','Malgun Gothic',sans-serif"><defs><marker id="uopen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto"><path d="M1,1 L11,6 L1,11" fill="none" stroke="#222" stroke-width="1.5"/></marker></defs><rect width="1440" height="1040" fill="#fff"/><rect x="260" y="40" width="900" height="800" fill="#fbfdff" stroke="#333" stroke-width="2"/><text x="278" y="74" font-size="21" font-weight="700" fill="#222">교내 스마트기기 대여 시스템</text><line class="as" data-a="stu" x1="159.8" y1="408.6" x2="644.2" y2="140.8"/><line class="as" data-a="stu" x1="163.0" y1="417.0" x2="372.7" y2="366.2"/><line class="as" data-a="stu" x1="164.0" y1="424.7" x2="592.0" y2="420.9"/><line class="as" data-a="stu" x1="162.9" y1="433.5" x2="374.5" y2="488.0"/><line class="as" data-a="stu" x1="153.5" y1="449.6" x2="427.2" y2="735.7"/><line class="as" data-a="stu" x1="161.1" y1="438.6" x2="669.6" y2="661.4"/><line class="as" data-a="tea" x1="1279.8" y1="409.4" x2="758.6" y2="140.2"/><line class="as" data-a="tea" x1="1276.0" y1="424.7" x2="808.0" y2="420.9"/><line class="as" data-a="tea" x1="1279.1" y1="439.2" x2="798.3" y2="660.8"/><line class="as" data-a="tea" x1="1277.1" y1="416.3" x2="1034.7" y2="352.3"/><line class="as" data-a="tea" x1="1285.0" y1="448.0" x2="1041.9" y2="671.2"/><line class="as" data-a="aca" x1="1276.0" y1="86.4" x2="807.2" y2="105.6"/><line class="as" data-a="noti" x1="682.6" y1="883.8" x2="481.0" y2="545.3"/><line class="as" data-a="noti" x1="705.3" y1="879.4" x2="729.4" y2="726.0"/><line class="as" data-a="noti" x1="728.1" y1="893.8" x2="957.6" y2="737.3"/><g class="rel" data-ucs="3,2"><line x1="621.2" y1="395.4" x2="538.8" y2="369.6" stroke="#222" stroke-width="1.8" stroke-dasharray="8,5" marker-end="url(#uopen)"/><text x="628" y="362" font-size="16" text-anchor="middle" fill="#1a4f8b" font-weight="700">«include»</text></g><g class="rel" data-ucs="4,3"><line x1="531.8" y1="483.1" x2="628.2" y2="446.9" stroke="#222" stroke-width="1.8" stroke-dasharray="8,5" marker-end="url(#uopen)"/><text x="655" y="497" font-size="16" text-anchor="middle" fill="#1a4f8b" font-weight="700">«extend»</text><text x="655" y="516" font-size="13" text-anchor="middle" fill="#555">[대여 가능한 기기 없음]</text></g><g class="uc" data-uc="1"><ellipse cx="700" cy="110" rx="108" ry="36"/><text x="700" y="104" font-size="13" text-anchor="middle" fill="#4a6075">UC-01</text><text x="700" y="126" font-size="19" text-anchor="middle" fill="#111">로그인</text></g><g class="uc" data-uc="2"><ellipse cx="460" cy="345" rx="108" ry="36"/><text x="460" y="339" font-size="13" text-anchor="middle" fill="#4a6075">UC-02</text><text x="460" y="361" font-size="19" text-anchor="middle" fill="#111">기기 조회</text></g><g class="uc" data-uc="3"><ellipse cx="700" cy="420" rx="108" ry="36"/><text x="700" y="414" font-size="13" text-anchor="middle" fill="#4a6075">UC-03</text><text x="700" y="436" font-size="19" text-anchor="middle" fill="#111">기기 대여</text></g><g class="uc" data-uc="4"><ellipse cx="460" cy="510" rx="108" ry="36"/><text x="460" y="504" font-size="13" text-anchor="middle" fill="#4a6075">UC-04</text><text x="460" y="526" font-size="19" text-anchor="middle" fill="#111">예약 대기 등록</text></g><g class="uc" data-uc="5"><ellipse cx="460" cy="770" rx="108" ry="36"/><text x="460" y="764" font-size="13" text-anchor="middle" fill="#4a6075">UC-05</text><text x="460" y="786" font-size="19" text-anchor="middle" fill="#111">파손 신고</text></g><g class="uc" data-uc="6"><ellipse cx="735" cy="690" rx="108" ry="36"/><text x="735" y="684" font-size="13" text-anchor="middle" fill="#4a6075">UC-06</text><text x="735" y="706" font-size="19" text-anchor="middle" fill="#111">기기 반납</text></g><g class="uc" data-uc="7"><ellipse cx="950" cy="330" rx="108" ry="36"/><text x="950" y="324" font-size="13" text-anchor="middle" fill="#4a6075">UC-07</text><text x="950" y="346" font-size="19" text-anchor="middle" fill="#111">기기 등록·관리</text></g><g class="uc" data-uc="8"><ellipse cx="1005" cy="705" rx="108" ry="36"/><text x="1005" y="699" font-size="13" text-anchor="middle" fill="#4a6075">UC-08</text><text x="1005" y="721" font-size="19" text-anchor="middle" fill="#111">연체자 조회</text></g><g class="act" data-a="stu" tabindex="0" role="button" aria-label="학생 강조"><rect x="35" y="374" width="190" height="140" fill="transparent"/><circle cx="130" cy="393" r="13" stroke-width="2.4" fill="#fff"/><path d="M130 406V442M106 418H154M130 442L110 472M130 442L150 472" stroke-width="2.4" fill="none"/><text class="nm" x="130" y="498" font-size="20" text-anchor="middle" font-weight="700">학생</text></g><g class="act" data-a="tea" tabindex="0" role="button" aria-label="담당교사 강조"><rect x="1215" y="374" width="190" height="140" fill="transparent"/><circle cx="1310" cy="393" r="13" stroke-width="2.4" fill="#fff"/><path d="M1310 406V442M1286 418H1334M1310 442L1290 472M1310 442L1330 472" stroke-width="2.4" fill="none"/><text class="nm" x="1310" y="498" font-size="20" text-anchor="middle" font-weight="700">담당교사</text></g><g class="act" data-a="aca" tabindex="0" role="button" aria-label="학사 정보 시스템 강조"><rect x="1215" y="34" width="190" height="160" fill="transparent"/><circle cx="1310" cy="53" r="13" stroke-width="2.4" fill="#fff"/><path d="M1310 66V102M1286 78H1334M1310 102L1290 132M1310 102L1330 132" stroke-width="2.4" fill="none"/><text x="1310" y="158" font-size="14" text-anchor="middle" fill="#555">«system»</text><text class="nm" x="1310" y="180" font-size="20" text-anchor="middle" font-weight="700">학사 정보 시스템</text></g><g class="act" data-a="noti" tabindex="0" role="button" aria-label="알림 서비스 강조"><rect x="605" y="862" width="190" height="160" fill="transparent"/><circle cx="700" cy="881" r="13" stroke-width="2.4" fill="#fff"/><path d="M700 894V930M676 906H724M700 930L680 960M700 930L720 960" stroke-width="2.4" fill="none"/><text x="700" y="986" font-size="14" text-anchor="middle" fill="#555">«system»</text><text class="nm" x="700" y="1008" font-size="20" text-anchor="middle" font-weight="700">알림 서비스</text></g></svg></div><button class="zbtn" id="uczoom" aria-label="유스케이스 다이어그램 확대">확대</button></div>
+<div class="side acts">
+<p class="hint">액터를 누르면 그 액터의 연결과 유스케이스만 강조됩니다</p>
+<button class="ab" data-a="stu" style="--c:#1240e0"><b>학생</b><span>로그인 · 기기 조회 · 기기 대여 · 예약 대기 등록 · 파손 신고 · 기기 반납</span><i>6개</i></button>
+<button class="ab" data-a="tea" style="--c:#e8590c"><b>담당교사</b><span>로그인 · 기기 대여(QR 확인) · 기기 반납 · 기기 등록·관리 · 연체자 조회</span><i>5개</i></button>
+<button class="ab" data-a="aca" style="--c:#0f8a4f"><b>학사 정보 시스템</b><span>로그인(사용자 검증)</span><i>1개</i></button>
+<button class="ab" data-a="noti" style="--c:#c2255c"><b>알림 서비스</b><span>예약 대기 등록 · 기기 반납 · 연체자 조회</span><i>3개</i></button>
+<button class="ab all" data-a="">전체 보기</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 5 관계 읽는 법 -->
+<section class="slide" id="s5">
+<style>
+.rels{grid-template-columns:repeat(3,minmax(0,1fr));flex:1}
+.rels .zone{display:flex;flex-direction:column;gap:1cqw}
+.rels svg{width:100%;height:9cqw;background:var(--sheet)}
+.rels svg text{font-family:"IBM Plex Sans KR",sans-serif}
+.rels .why{font-size:1.3cqw;color:var(--mute)}
+</style>
+<div class="frame">
+<div class="strip"><h2>관계 표기: 실선, «include», «extend»</h2><span class="pg num">5 / 12</span></div>
+<div class="body">
+<div class="grid rels">
+<div class="zone">
+<h3>연관 (실선)</h3>
+<svg viewBox="0 0 300 90" aria-hidden="true"><g stroke="currentColor" fill="none" stroke-width="2"><circle cx="34" cy="22" r="8"/><path d="M34 30v22M22 38h24M34 52l-10 16M34 52l10 16"/><path d="M50 45h100"/></g><ellipse cx="215" cy="45" rx="65" ry="24" fill="#d6ecfa" stroke="#1f3b57" stroke-width="2"/><text x="215" y="51" text-anchor="middle" font-size="16" fill="#111">기기 반납</text></svg>
+<p>액터가 유스케이스를 <b>직접 수행하거나 참여</b>함을 뜻합니다.</p>
+<p class="why">기기 반납은 학생(가져옴)과 담당교사(처리), 알림 서비스(대기자 알림)가 함께 참여해 세 액터와 연결했습니다.</p>
+</div>
+<div class="zone">
+<h3>«include» 포함</h3>
+<svg viewBox="0 0 300 90" aria-hidden="true"><ellipse cx="62" cy="45" rx="56" ry="22" fill="#d6ecfa" stroke="#1f3b57" stroke-width="2"/><text x="62" y="51" text-anchor="middle" font-size="15" fill="#111">기기 대여</text><ellipse cx="238" cy="45" rx="56" ry="22" fill="#d6ecfa" stroke="#1f3b57" stroke-width="2"/><text x="238" y="51" text-anchor="middle" font-size="15" fill="#111">기기 조회</text><path d="M120 45h58" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><path d="M170 38l10 7-10 7" stroke="currentColor" fill="none" stroke-width="2"/><text x="150" y="30" text-anchor="middle" font-size="12" fill="#1240e0" font-weight="bold">«include»</text></svg>
+<p>기본 유스케이스가 실행될 때 <b>항상</b> 함께 실행됩니다. 화살표는 포함하는 쪽 → 포함되는 쪽.</p>
+<p class="why">UC-03의 3단계 "학생이 기기를 조회(UC-02 포함)"가 근거입니다. 대여하려면 반드시 조회를 거칩니다.</p>
+</div>
+<div class="zone">
+<h3>«extend» 확장</h3>
+<svg viewBox="0 0 300 90" aria-hidden="true"><ellipse cx="62" cy="45" rx="56" ry="22" fill="#d6ecfa" stroke="#1f3b57" stroke-width="2"/><text x="62" y="51" text-anchor="middle" font-size="14" fill="#111">예약 대기 등록</text><ellipse cx="238" cy="45" rx="56" ry="22" fill="#d6ecfa" stroke="#1f3b57" stroke-width="2"/><text x="238" y="51" text-anchor="middle" font-size="15" fill="#111">기기 대여</text><path d="M120 45h58" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/><path d="M170 38l10 7-10 7" stroke="currentColor" fill="none" stroke-width="2"/><text x="150" y="30" text-anchor="middle" font-size="12" fill="#1240e0" font-weight="bold">«extend»</text><text x="150" y="80" text-anchor="middle" font-size="11" fill="#4a5262">[대여 가능한 기기 없음]</text></svg>
+<p><b>조건을 만족할 때만</b> 기본 흐름에 끼어듭니다. 화살표는 확장하는 쪽 → 기본 유스케이스.</p>
+<p class="why">UC-03 확장 3a "대여 가능한 기기가 없음 → 예약 대기 등록 안내"가 근거이며, 조건을 대괄호로 적었습니다.</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 6 UC-03 상세 -->
+<section class="slide" id="s6">
+<style>
+.flow{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:2cqw;flex:1}
+.steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.3cqw}
+.steps li{display:grid;grid-template-columns:2.6cqw minmax(0,1fr);gap:.8cqw;align-items:baseline;font-size:1.75cqw;padding:.3cqw 0}
+.steps li .n{font-family:"Space Grotesk";font-weight:700;color:var(--co);font-size:1.85cqw;text-align:right}
+.steps li.inc{background:var(--zone)}
+.ex{display:flex;flex-direction:column;gap:1.4cqw}
+.ex div{display:grid;grid-template-columns:3.4cqw minmax(0,1fr);gap:.8cqw;font-size:1.65cqw;border-top:1px solid var(--line);padding-top:1cqw}
+.ex .n{font-family:"Space Grotesk";font-weight:700;color:var(--hi)}
+.colh{font-size:1.9cqw;margin:0 0 1.2cqw}
+</style>
+<div class="frame">
+<div class="strip"><h2>핵심 유스케이스 UC-03 기기 대여</h2><span class="pg num">6 / 12</span></div>
+<div class="body">
+<div class="flow">
+<div>
+<h3 class="colh">주요 성공 시나리오 <span style="font-weight:400;color:var(--mute);font-size:1.25cqw">액터: 학생 (대여 확인: 담당교사)</span></h3>
+<ol class="steps">
+<li><span class="n">1</span><span>학생이 '기기 대여' 메뉴를 선택</span></li>
+<li><span class="n">2</span><span>시스템이 학생의 미반납·연체 여부를 확인</span></li>
+<li class="inc"><span class="n">3</span><span>학생이 기기를 조회 <b>(UC-02 포함)</b></span></li>
+<li><span class="n">4</span><span>대여 가능한 기기와 반납 예정일을 선택</span></li>
+<li><span class="n">5</span><span>대여 정보 저장, 기기 상태를 '대여 중'으로 변경</span></li>
+<li><span class="n">6</span><span>대여 확인증(QR) 발급</span></li>
+<li><span class="n">7</span><span>담당교사가 QR을 스캔해 확인하고 기기 전달</span></li>
+</ol>
+</div>
+<div>
+<h3 class="colh">확장 (오류 시나리오)</h3>
+<div class="ex">
+<div><span class="n">2a</span><span>미반납 기기 있음 → "반납 후 대여 가능" 안내</span></div>
+<div><span class="n">2b</span><span>연체 제한 기간 → 남은 제한 기간 안내</span></div>
+<div><span class="n">3a</span><span>대여 가능한 기기 없음 → <b>예약 대기 등록(UC-04로 확장)</b></span></div>
+<div><span class="n">4a</span><span>반납 예정일이 최대 7일 초과 → 날짜 재선택</span></div>
+<div><span class="n">7a</span><span>QR 유효시간 30분 경과 → 대여 취소, '대여 가능'으로 복귀</span></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 7 유스케이스 요약 -->
+<section class="slide" id="s7">
+<style>
+.ut{width:100%;border-collapse:collapse;font-size:1.4cqw;line-height:1.4;table-layout:fixed}
+.ut col.a{width:7%}.ut col.b{width:12%}.ut col.c{width:20%}.ut col.e{width:19%}
+.ut th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:.4cqw .6cqw;white-space:nowrap}
+.ut td{border-bottom:1px solid var(--line);padding:1cqw .6cqw;vertical-align:top}
+.ut td:first-child{white-space:nowrap}
+.ut td:nth-child(2){font-weight:600}
+</style>
+<div class="frame">
+<div class="strip"><h2>유스케이스 기술 요약 (UC-01~08)</h2><span class="pg num">7 / 12</span></div>
+<div class="body" style="padding-top:1.4cqw">
+<table class="ut"><colgroup><col class="a"><col class="b"><col class="c"><col><col class="e"></colgroup>
+<thead><tr><th>번호</th><th>유스케이스</th><th>액터</th><th>핵심 흐름</th><th>대표 예외</th></tr></thead>
+<tbody>
+<tr><td class="tag">UC-01</td><td>로그인</td><td>학생, 담당교사 / 학사 정보 시스템</td><td>학번·비밀번호 입력 → 학사 시스템 검증 → 구분별 메인 화면</td><td>5회 연속 실패 시 10분 잠금</td></tr>
+<tr><td class="tag">UC-02</td><td>기기 조회</td><td>학생</td><td>종류 선택 → 목록과 상태(대여 가능/대여 중/수리 중)</td><td>등록된 기기 없음</td></tr>
+<tr><td class="tag">UC-03</td><td>기기 대여</td><td>학생, 담당교사</td><td>자격 확인 → 조회 → 기기·예정일 선택 → QR 발급 → 교사 확인</td><td>QR 30분 경과 시 취소</td></tr>
+<tr><td class="tag">UC-04</td><td>예약 대기 등록</td><td>학생 / 알림 서비스</td><td>순번 부여 → 반납 시 1순위 임시 배정 → 입고 알림</td><td>24시간 내 미대여 시 다음 순번</td></tr>
+<tr><td class="tag">UC-05</td><td>파손 신고</td><td>학생</td><td>대여 중 기기 선택 → 내용·사진 첨부 → '점검 필요'</td><td>사진 10MB 초과</td></tr>
+<tr><td class="tag">UC-06</td><td>기기 반납</td><td>담당교사, 학생 / 알림 서비스</td><td>자산 QR 스캔 → 점검 → '대여 가능' → 대기자 알림</td><td>파손 시 '수리 중', 연체 일수 기록</td></tr>
+<tr><td class="tag">UC-07</td><td>기기 등록·관리</td><td>담당교사</td><td>종류·모델명·자산번호 입력 → 중복 확인 → QR 라벨 생성</td><td>자산번호 중복</td></tr>
+<tr><td class="tag">UC-08</td><td>연체자 조회</td><td>담당교사 / 알림 서비스</td><td>연체 목록 → 학생 선택 → 반납 독촉 알림 → 발송 기록</td><td>발송 실패 시 재발송 확인</td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 8 클래스 다이어그램 -->
+<section class="slide" id="s8">
+<div class="frame">
+<div class="strip"><h2>클래스 다이어그램</h2><span class="pg num">8 / 12</span></div>
+<div class="body" style="padding-top:1.2cqw;padding-bottom:1.2cqw">
+<div class="diag">
+<div class="pic live" id="clspic"><div class="ucwrap"><svg id="clssvg" class="cld" viewBox="0 0 1590 1706" role="img" aria-label="클래스 다이어그램"><defs>
+<marker id="copen" viewBox="0 0 12 12" refX="11" refY="6" markerWidth="12" markerHeight="12" orient="auto">
+ <path d="M1,1 L11,6 L1,11" fill="none" stroke="#222" stroke-width="1.5"/></marker>
+<marker id="ctri" viewBox="0 0 20 20" refX="19" refY="10" markerWidth="20" markerHeight="20" orient="auto" markerUnits="userSpaceOnUse">
+ <path d="M1,1 L19,10 L1,19 Z" fill="white" stroke="#222" stroke-width="1.6"/></marker>
+<marker id="cdia" viewBox="0 0 24 14" refX="23" refY="7" markerWidth="24" markerHeight="14" orient="auto" markerUnits="userSpaceOnUse">
+ <path d="M1,7 L12,1 L23,7 L12,13 Z" fill="#222" stroke="#222"/></marker>
+</defs><rect width="1590" height="1706" fill="white"/><g class="cn" data-e="Student,User"><polyline points="220,330 220,290 790,290 790,262" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ctri)"/></g><g class="cn" data-e="Teacher,User"><polyline points="1380,330 1380,290 790,290 790,262" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#ctri)"/></g><g class="cn" data-e="User,AIS"><polyline points="610,90 400,90" fill="none" stroke="#222" stroke-width="1.7" stroke-dasharray="8,5" marker-end="url(#copen)"/><text x="505" y="80" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="middle" fill="#444">«use» 사용자 검증</text></g><g class="cn" data-e="Teacher,NS"><polyline points="1520,330 1520,152" fill="none" stroke="#222" stroke-width="1.7" stroke-dasharray="8,5" marker-end="url(#copen)"/><text x="1512" y="246" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="end" fill="#444">«use» 반납 독촉·입고 알림</text></g><g class="cn" data-e="QR,Rental"><polyline points="790,496 790,620" fill="none" stroke="#222" stroke-width="1.7" marker-end="url(#cdia)"/><text x="800" y="516" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">1</text><text x="800" y="590" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">1</text><text x="776" y="563" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="end" fill="#1a4f8b" font-style="italic" font-weight="bold">발급</text></g><g class="cn" data-e="Student,Rental"><polyline points="340,518 340,666 610,666" fill="none" stroke="#222" stroke-width="1.7"/><text x="346" y="536" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">1</text><text x="602" y="658" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="end" fill="#222">0..*</text><text x="354" y="688" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#1a4f8b" font-style="italic" font-weight="bold">신청한다</text></g><g class="cn" data-e="Student,Res"><polyline points="250,518 250,1024 610,1024" fill="none" stroke="#222" stroke-width="1.7"/><text x="256" y="536" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">1</text><text x="602" y="1016" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="end" fill="#222">0..*</text><text x="264" y="1046" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#1a4f8b" font-style="italic" font-weight="bold">대기 등록한다</text></g><g class="cn" data-e="Student,Dmg"><polyline points="160,518 160,1316 610,1316" fill="none" stroke="#222" stroke-width="1.7"/><text x="166" y="536" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">1</text><text x="602" y="1308" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="end" fill="#222">0..*</text><text x="174" y="1338" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#1a4f8b" font-style="italic" font-weight="bold">신고한다</text></g><g class="cn" data-e="Rental,Device"><polyline points="970,666 1190,666" fill="none" stroke="#222" stroke-width="1.7"/><text x="978" y="658" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">0..*</text><text x="1182" y="658" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="end" fill="#222">1</text><text x="1080" y="688" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="middle" fill="#1a4f8b" font-style="italic" font-weight="bold">대상 기기</text></g><g class="cn" data-e="Teacher,Rental"><polyline points="1190,500 1100,500 1100,634 970,634" fill="none" stroke="#222" stroke-width="1.7"/><text x="1182" y="492" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="end" fill="#222">1</text><text x="978" y="628" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">0..*</text><text x="1090" y="567" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="end" fill="#1a4f8b" font-style="italic" font-weight="bold">확인·반납 처리</text></g><g class="cn" data-e="Teacher,Device"><polyline points="1320,540 1320,620" fill="none" stroke="#222" stroke-width="1.7"/><text x="1328" y="558" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">1</text><text x="1328" y="612" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">0..*</text><text x="1366" y="585" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#1a4f8b" font-style="italic" font-weight="bold">관리한다</text></g><g class="cn" data-e="Res,Device"><polyline points="970,1024 1280,1024 1280,852" fill="none" stroke="#222" stroke-width="1.7"/><text x="978" y="1016" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">0..*</text><text x="1288" y="870" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">0..1</text><text x="1030" y="1046" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#1a4f8b" font-style="italic" font-weight="bold">임시 배정</text></g><g class="cn" data-e="Dmg,Device"><polyline points="970,1316 1380,1316 1380,852" fill="none" stroke="#222" stroke-width="1.7"/><text x="978" y="1308" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">0..*</text><text x="1388" y="870" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#222">1</text><text x="1030" y="1338" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="15" text-anchor="start" fill="#1a4f8b" font-style="italic" font-weight="bold">대상 기기</text></g><g class="cls" data-k="AIS" tabindex="0" role="button" aria-label="AcademicInfoSystem 연결 강조"><rect class="bx" x="40" y="40" width="360" height="112" fill="#eef6ee" stroke="#1f3b57" stroke-width="1.8"/><text x="220" y="64" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="middle" fill="#555">«interface»</text><text x="220" y="88" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">AcademicInfoSystem</text><text x="220" y="108" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(학사 정보 시스템)</text><line x1="40" y1="118" x2="400" y2="118" stroke="#1f3b57" stroke-width="1.4"/><text x="52" y="139" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+verifyUser(id:String,&#160;pw:String):UserType</text></g><g class="cls" data-k="User" tabindex="0" role="button" aria-label="User 연결 강조"><rect class="bx" x="610" y="30" width="360" height="232" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="790" y="54" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="middle" fill="#555">{abstract}</text><text x="790" y="78" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-style="italic" font-weight="bold">User</text><text x="790" y="98" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(사용자)</text><line x1="610" y1="108" x2="970" y2="108" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="129" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">#userId:String</text><text x="622" y="151" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">#name:String</text><text x="622" y="173" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-failCount:int</text><text x="622" y="195" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-lockedUntil:DateTime</text><line x1="610" y1="206" x2="970" y2="206" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="227" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+login(id:String,&#160;pw:String):boolean</text><text x="622" y="249" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+logout():void</text></g><g class="cls" data-k="NS" tabindex="0" role="button" aria-label="NotificationService 연결 강조"><rect class="bx" x="1190" y="40" width="380" height="112" fill="#eef6ee" stroke="#1f3b57" stroke-width="1.8"/><text x="1380" y="64" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="middle" fill="#555">«interface»</text><text x="1380" y="88" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">NotificationService</text><text x="1380" y="108" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(알림 서비스)</text><line x1="1190" y1="118" x2="1570" y2="118" stroke="#1f3b57" stroke-width="1.4"/><text x="1202" y="139" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+send(to:User,&#160;msg:String):boolean</text></g><g class="cls" data-k="Student" tabindex="0" role="button" aria-label="Student 연결 강조"><rect class="bx" x="40" y="330" width="360" height="188" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="220" y="360" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">Student</text><text x="220" y="380" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(학생)</text><line x1="40" y1="390" x2="400" y2="390" stroke="#1f3b57" stroke-width="1.4"/><text x="52" y="411" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-grade:int</text><text x="52" y="433" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-classNo:int</text><text x="52" y="455" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-restrictedUntil:Date</text><line x1="40" y1="466" x2="400" y2="466" stroke="#1f3b57" stroke-width="1.4"/><text x="52" y="487" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+isRentable():boolean</text><text x="52" y="509" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+getActiveRentals():Rental[0..*]</text></g><g class="cls" data-k="QR" tabindex="0" role="button" aria-label="QRCertificate 연결 강조"><rect class="bx" x="610" y="330" width="360" height="166" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="790" y="360" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">QRCertificate</text><text x="790" y="380" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(QR 대여 확인증)</text><line x1="610" y1="390" x2="970" y2="390" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="411" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-code:String</text><text x="622" y="433" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-issuedAt:DateTime</text><text x="622" y="455" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-expiresAt:DateTime</text><line x1="610" y1="466" x2="970" y2="466" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="487" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+isValid():boolean</text></g><g class="cls" data-k="Teacher" tabindex="0" role="button" aria-label="Teacher 연결 강조"><rect class="bx" x="1190" y="330" width="380" height="210" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="1380" y="360" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">Teacher</text><text x="1380" y="380" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(담당교사)</text><line x1="1190" y1="390" x2="1570" y2="390" stroke="#1f3b57" stroke-width="1.4"/><text x="1202" y="411" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-subject:String</text><line x1="1190" y1="422" x2="1570" y2="422" stroke="#1f3b57" stroke-width="1.4"/><text x="1202" y="443" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+confirmQR(code:String):boolean</text><text x="1202" y="465" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+processReturn(r:Rental,&#160;damaged:boolean):void</text><text x="1202" y="487" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+registerDevice(d:Device):void</text><text x="1202" y="509" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+findOverdue():Rental[0..*]</text><text x="1202" y="531" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+sendReminder(s:Student):void</text></g><g class="cls" data-k="Rental" tabindex="0" role="button" aria-label="Rental 연결 강조"><rect class="bx" x="610" y="620" width="360" height="298" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="790" y="650" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">Rental</text><text x="790" y="670" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(대여)</text><line x1="610" y1="680" x2="970" y2="680" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="701" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-rentalId:int</text><text x="622" y="723" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-rentDate:DateTime</text><text x="622" y="745" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-dueDate:Date</text><text x="622" y="767" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-returnDate:DateTime</text><text x="622" y="789" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-overdueDays:int</text><text x="622" y="811" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-status:RentalStatus</text><line x1="610" y1="822" x2="970" y2="822" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="843" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+issueQR():QRCertificate</text><text x="622" y="865" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+cancel():void</text><text x="622" y="887" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+complete(damaged:boolean):void</text><text x="622" y="909" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+calcOverdueDays():int</text></g><g class="cls" data-k="Device" tabindex="0" role="button" aria-label="Device 연결 강조"><rect class="bx" x="1190" y="620" width="380" height="232" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="1380" y="650" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">Device</text><text x="1380" y="670" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(기기)</text><line x1="1190" y1="680" x2="1570" y2="680" stroke="#1f3b57" stroke-width="1.4"/><text x="1202" y="701" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-assetNo:String</text><text x="1202" y="723" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-type:DeviceType</text><text x="1202" y="745" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-modelName:String</text><text x="1202" y="767" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-status:DeviceStatus</text><line x1="1190" y1="778" x2="1570" y2="778" stroke="#1f3b57" stroke-width="1.4"/><text x="1202" y="799" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+changeStatus(s:DeviceStatus):void</text><text x="1202" y="821" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+createQRLabel():String</text><text x="1202" y="843" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+dispose():void</text></g><g class="cls" data-k="Res" tabindex="0" role="button" aria-label="Reservation 연결 강조"><rect class="bx" x="610" y="978" width="360" height="232" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="790" y="1008" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">Reservation</text><text x="790" y="1028" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(예약 대기)</text><line x1="610" y1="1038" x2="970" y2="1038" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="1059" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-queueNo:int</text><text x="622" y="1081" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-deviceType:DeviceType</text><text x="622" y="1103" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-requestedAt:DateTime</text><text x="622" y="1125" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-assignedAt:DateTime</text><line x1="610" y1="1136" x2="970" y2="1136" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="1157" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+assign(d:Device):void</text><text x="622" y="1179" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+cancel():void</text><text x="622" y="1201" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+isExpired():boolean</text></g><g class="cls" data-k="Dmg" tabindex="0" role="button" aria-label="DamageReport 연결 강조"><rect class="bx" x="610" y="1270" width="360" height="166" fill="#eaf4fc" stroke="#1f3b57" stroke-width="1.8"/><text x="790" y="1300" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">DamageReport</text><text x="790" y="1320" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="13" text-anchor="middle" fill="#4a6075">(파손 신고)</text><line x1="610" y1="1330" x2="970" y2="1330" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="1351" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-description:String</text><text x="622" y="1373" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-photo:Image[0..1]</text><text x="622" y="1395" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">-reportedAt:DateTime</text><line x1="610" y1="1406" x2="970" y2="1406" stroke="#1f3b57" stroke-width="1.4"/><text x="622" y="1427" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">+submit():void</text></g><g class="cls" data-k="EDevStat" tabindex="0" role="button" aria-label="DeviceStatus 연결 강조"><rect class="bx" x="420" y="1486" width="330" height="180" fill="#fff8e6" stroke="#1f3b57" stroke-width="1.8"/><text x="585" y="1510" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="middle" fill="#555">«enumeration»</text><text x="585" y="1534" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">DeviceStatus</text><line x1="420" y1="1544" x2="750" y2="1544" stroke="#1f3b57" stroke-width="1.4"/><text x="432" y="1565" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">AVAILABLE&#160;&#160;&#160;(대여&#160;가능)</text><text x="432" y="1587" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">RENTED&#160;&#160;&#160;&#160;&#160;&#160;(대여&#160;중)</text><text x="432" y="1609" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">NEEDS_CHECK&#160;(점검&#160;필요)</text><text x="432" y="1631" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">UNDER_REPAIR(수리&#160;중)</text><text x="432" y="1653" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">DISPOSED&#160;&#160;&#160;&#160;(폐기)</text></g><g class="cls" data-k="EDevType" tabindex="0" role="button" aria-label="DeviceType 연결 강조"><rect class="bx" x="40" y="1486" width="300" height="114" fill="#fff8e6" stroke="#1f3b57" stroke-width="1.8"/><text x="190" y="1510" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="middle" fill="#555">«enumeration»</text><text x="190" y="1534" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">DeviceType</text><line x1="40" y1="1544" x2="340" y2="1544" stroke="#1f3b57" stroke-width="1.4"/><text x="52" y="1565" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">TABLET&#160;&#160;(태블릿)</text><text x="52" y="1587" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">LAPTOP&#160;&#160;(노트북)</text></g><g class="cls" data-k="ERent" tabindex="0" role="button" aria-label="RentalStatus 연결 강조"><rect class="bx" x="830" y="1486" width="360" height="180" fill="#fff8e6" stroke="#1f3b57" stroke-width="1.8"/><text x="1010" y="1510" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="middle" fill="#555">«enumeration»</text><text x="1010" y="1534" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="17" text-anchor="middle" fill="#111" font-weight="bold">RentalStatus</text><line x1="830" y1="1544" x2="1190" y2="1544" stroke="#1f3b57" stroke-width="1.4"/><text x="842" y="1565" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">WAITING_QR&#160;(QR&#160;확인&#160;대기)</text><text x="842" y="1587" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">RENTED&#160;&#160;&#160;&#160;&#160;(대여&#160;중)</text><text x="842" y="1609" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">OVERDUE&#160;&#160;&#160;&#160;(연체)</text><text x="842" y="1631" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">RETURNED&#160;&#160;&#160;(반납&#160;완료)</text><text x="842" y="1653" font-family="'Nanum Gothic Coding','Noto Sans Mono CJK KR',monospace" font-size="15" text-anchor="start" fill="#111">CANCELLED&#160;&#160;(취소)</text></g><g class="note"><text x="1240" y="1526" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="start" fill="#555">※ 열거형은 Device.status, Device.type,</text><text x="1240" y="1548" font-family="'IBM Plex Sans KR','Noto Sans KR',sans-serif" font-size="14" text-anchor="start" fill="#555">   Rental.status 속성의 타입으로 사용</text></g></svg></div><button class="zbtn" id="clszoom" aria-label="클래스 다이어그램 확대">확대</button></div>
+<div class="side acts">
+<p class="hint">묶음을 누르거나, 다이어그램의 클래스를 누르면 연결된 클래스만 강조됩니다</p>
+<button class="gb ab" data-g="top" style="--c:#1240e0"><b>위쪽</b><span>추상 클래스 User와 외부 시스템 인터페이스 2개</span><i>3개</i></button>
+<button class="gb ab" data-g="mid" style="--c:#1240e0"><b>가운데 열</b><span>대여 업무: QRCertificate · Rental · Reservation · DamageReport</span><i>4개</i></button>
+<button class="gb ab" data-g="side" style="--c:#1240e0"><b>양옆</b><span>왼쪽 Student, 오른쪽 Teacher · Device</span><i>3개</i></button>
+<button class="gb ab" data-g="enum" style="--c:#1240e0"><b>아래</b><span>상태값을 정의한 열거형</span><i>3개</i></button>
+<button class="gb ab all" data-g="">전체 보기</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 9 클래스 구성 -->
+<section class="slide" id="s9">
+<style>
+.cg{grid-template-columns:repeat(4,minmax(0,1fr));flex:1}
+.cg .zone{display:flex;flex-direction:column;gap:.8cqw}
+.cg dl{margin:0;display:flex;flex-direction:column;gap:.7cqw}
+.cg dt{font-family:"Space Grotesk",sans-serif;font-weight:600;font-size:1.45cqw;color:var(--co)}
+.cg dd{margin:0;font-size:1.25cqw;line-height:1.4}
+</style>
+<div class="frame">
+<div class="strip"><h2>클래스 구성: 사용자, 대여 업무, 기기, 외부 연동</h2><span class="pg num">9 / 12</span></div>
+<div class="body">
+<div class="grid cg">
+<div class="zone"><h3>사용자</h3><dl>
+<dt>User {abstract}</dt><dd>공통 속성 userId, name과 로그인 잠금 정보(failCount, lockedUntil)</dd>
+<dt>Student</dt><dd>학년·반, 연체 제한일(restrictedUntil), 대여 가능 여부 판단</dd>
+<dt>Teacher</dt><dd>QR 확인, 반납 처리, 기기 등록, 연체자 조회·독촉</dd></dl></div>
+<div class="zone"><h3>대여 업무</h3><dl>
+<dt>Rental</dt><dd>대여일·반납 예정일·반납일, 연체 일수, 대여 상태</dd>
+<dt>QRCertificate</dt><dd>확인 코드와 만료 시각(발급 후 30분)</dd>
+<dt>Reservation</dt><dd>대기 순번, 기기 종류, 임시 배정 시각(24시간 기한)</dd>
+<dt>DamageReport</dt><dd>파손 내용, 사진(0..1), 신고 시각</dd></dl></div>
+<div class="zone"><h3>기기</h3><dl>
+<dt>Device</dt><dd>자산번호, 종류, 모델명, 상태. 상태 변경, QR 라벨 생성, 폐기</dd>
+<dt>«enumeration»</dt><dd>DeviceType(태블릿·노트북), DeviceStatus(대여 가능·대여 중·점검 필요·수리 중·폐기), RentalStatus</dd></dl></div>
+<div class="zone"><h3>외부 연동</h3><dl>
+<dt>AcademicInfoSystem</dt><dd>«interface» 학번·비밀번호 검증 후 사용자 구분(학생/교사) 반환</dd>
+<dt>NotificationService</dt><dd>«interface» 입고 알림, 반납 독촉 등 메시지 발송</dd></dl></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 10 관계 해설 -->
+<section class="slide" id="s10">
+<style>
+.rk{grid-template-columns:repeat(2,minmax(0,1fr));flex:1}
+.rk .zone{display:grid;grid-template-columns:9cqw minmax(0,1fr);gap:1.2cqw;align-items:center}
+.rk svg{width:9cqw;height:5cqw;color:var(--ink)}
+.rk p{font-size:1.3cqw;margin:.3cqw 0 0}
+</style>
+<div class="frame">
+<div class="strip"><h2>관계 해설: 상속, 연관, 합성, 의존</h2><span class="pg num">10 / 12</span></div>
+<div class="body">
+<div class="grid rk">
+<div class="zone"><svg viewBox="0 0 90 50" aria-hidden="true"><path d="M5 25h62" stroke="currentColor" stroke-width="2.5"/><path d="M66 13l20 12-20 12z" fill="var(--sheet)" stroke="currentColor" stroke-width="2.5"/></svg>
+<div><h3>일반화(상속)</h3><p><code>Student</code>, <code>Teacher</code> → <code>User</code>. 둘 다 로그인하는 사용자라 공통 속성과 login()을 부모로 올렸습니다.</p></div></div>
+<div class="zone"><svg viewBox="0 0 90 50" aria-hidden="true"><path d="M5 25h80" stroke="currentColor" stroke-width="2.5"/><text x="6" y="16" font-size="12" fill="currentColor" font-family="Space Grotesk">1</text><text x="62" y="16" font-size="12" fill="currentColor" font-family="Space Grotesk">0..*</text></svg>
+<div><h3>연관과 다중도</h3><p>학생 1명은 대여를 0..*건 가질 수 있고, 대여 1건의 대상 기기는 정확히 1대입니다. 예약 대기의 임시 배정 기기는 <code>0..1</code>(배정 전에는 없음).</p></div></div>
+<div class="zone"><svg viewBox="0 0 90 50" aria-hidden="true"><path d="M5 25h58" stroke="currentColor" stroke-width="2.5"/><path d="M62 25l12-8 12 8-12 8z" fill="currentColor"/></svg>
+<div><h3>합성(◆)</h3><p><code>Rental</code> ◆— <code>QRCertificate</code>. QR 확인증은 대여 기록 없이 존재할 수 없고, 대여가 취소되면 함께 사라집니다.</p></div></div>
+<div class="zone"><svg viewBox="0 0 90 50" aria-hidden="true"><path d="M5 25h76" stroke="currentColor" stroke-width="2.5" stroke-dasharray="7 5"/><path d="M72 15l13 10-13 10" stroke="currentColor" stroke-width="2.5" fill="none"/></svg>
+<div><h3>의존(«use»)</h3><p><code>User</code> ⇢ 학사 정보 시스템(검증 요청), <code>Teacher</code> ⇢ 알림 서비스(독촉·입고 알림). 데이터를 갖지 않고 호출만 하므로 점선.</p></div></div>
+</div>
+</div>
+</div>
+</section>
+
+<!-- 11 추적표 -->
+<section class="slide" id="s11">
+<style>
+.tr{width:100%;border-collapse:collapse;font-size:1.38cqw;line-height:1.4}
+.tr th{text-align:left;font-weight:600;border-bottom:2px solid var(--ink);padding:.4cqw .6cqw}
+.tr td{border-bottom:1px solid var(--line);padding:.8cqw .6cqw;vertical-align:top}
+.tr td:first-child{white-space:nowrap}
+.tr td:last-child{color:var(--co)}
+</style>
+<div class="frame">
+<div class="strip"><h2>유스케이스 단계가 클래스의 어디로 갔나</h2><span class="pg num">11 / 12</span></div>
+<div class="body" style="padding-top:1.4cqw">
+<table class="tr">
+<thead><tr><th>유스케이스 · 단계</th><th>요구 내용</th><th>클래스 · 속성 / 메서드</th></tr></thead>
+<tbody>
+<tr><td class="tag">UC-01 · 2, 3b</td><td>학사 시스템 검증, 5회 실패 시 10분 잠금</td><td><code>AcademicInfoSystem.verifyUser()</code>, <code>User.failCount</code>, <code>lockedUntil</code></td></tr>
+<tr><td class="tag">UC-02 · 4</td><td>기기 목록과 상태 표시</td><td><code>Device.status : DeviceStatus</code></td></tr>
+<tr><td class="tag">UC-03 · 2, 2b</td><td>미반납·연체 여부 확인</td><td><code>Student.isRentable()</code>, <code>restrictedUntil</code></td></tr>
+<tr><td class="tag">UC-03 · 6, 7a</td><td>QR 발급, 30분 경과 시 취소</td><td><code>Rental.issueQR()</code>, <code>QRCertificate.isValid()</code>, <code>Rental.cancel()</code></td></tr>
+<tr><td class="tag">UC-04 · 3, 5a</td><td>1순위 임시 배정, 24시간 후 다음 순번</td><td><code>Reservation.assign()</code>, <code>isExpired()</code></td></tr>
+<tr><td class="tag">UC-05 · 3, 5</td><td>파손 내용·사진 저장, '점검 필요'</td><td><code>DamageReport.submit()</code>, <code>Device.changeStatus(NEEDS_CHECK)</code></td></tr>
+<tr><td class="tag">UC-06 · 4a, 5a</td><td>파손 시 수리 중, 연체 일수 기록</td><td><code>Teacher.processReturn()</code>, <code>Rental.complete()</code>, <code>calcOverdueDays()</code></td></tr>
+<tr><td class="tag">UC-07 · 3, 4</td><td>자산번호 중복 확인, QR 라벨 생성</td><td><code>Teacher.registerDevice()</code>, <code>Device.assetNo</code>, <code>createQRLabel()</code></td></tr>
+<tr><td class="tag">UC-08 · 2, 4</td><td>연체 목록, 반납 독촉 알림</td><td><code>Teacher.findOverdue()</code>, <code>sendReminder()</code> → <code>NotificationService.send()</code></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<!-- 12 정리 -->
+<section class="slide" id="s12">
+<style>
+.end{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.6cqw}
+.end .zone{padding:2.2cqw 2cqw;display:flex;flex-direction:column;gap:1.4cqw}
+.end .zone h3{font-size:2.1cqw;padding-bottom:1cqw;border-bottom:2px solid var(--co);margin:0}
+.zone ul.ln{padding:0}
+.ln{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.2cqw;font-size:1.75cqw;line-height:1.45;word-break:keep-all}
+.ln b{color:var(--co);font-family:"Space Grotesk",sans-serif;font-weight:600}
+.qa{margin-top:auto;display:flex;align-items:flex-end;justify-content:space-between;gap:2cqw;flex-wrap:wrap}
+.qa b{font-size:4.4cqw;letter-spacing:-.02em;line-height:1;color:var(--co)}
+.qa span{font-size:1.4cqw;color:var(--mute)}
+</style>
+<div class="frame">
+<div class="strip"><h2>정리</h2><span class="pg num">12 / 12</span></div>
+<div class="body">
+<div class="end" style="margin-block:auto">
+<div class="zone"><h3>유스케이스 다이어그램</h3><ul class="ln">
+<li>액터 4개 · 유스케이스 8개</li>
+<li>기기 대여 → 기기 조회<br><b>«include»</b></li>
+<li>예약 대기 등록 → 기기 대여<br><b>«extend»</b></li></ul></div>
+<div class="zone"><h3>클래스 다이어그램</h3><ul class="ln">
+<li>클래스 10개 · 열거형 3개</li>
+<li>상속 1묶음 · 연관 8개</li>
+<li>합성 1개 · 의존 2개</li></ul></div>
+<div class="zone"><h3>두 다이어그램의 연결</h3><ul class="ln">
+<li>유스케이스의 단계와 예외 조건이<br>클래스의 속성과 메서드로<br>이어지도록 설계했습니다</li></ul></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+</main>
+
+<style>
+.bar{height:52px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 16px;color:var(--ink)}
+.bar button{height:40px;min-width:44px;padding:0 14px;border:1px solid var(--line);background:var(--sheet);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.bar button:hover{border-color:var(--co)}
+.bar button:focus-visible,.pic:focus-visible{outline:3px solid var(--co);outline-offset:2px}
+.bar button[aria-pressed=true]{background:var(--co);color:#fff;border-color:var(--co)}
+.bar .cnt{font-family:"Space Grotesk",sans-serif;font-weight:600;min-width:64px;text-align:center}
+.bar .help{font-size:13px;color:var(--mute);margin-left:8px}
+.zoom{position:fixed;inset:0;background:rgb(5 7 13 / .88);display:none;z-index:10;overflow:auto;cursor:zoom-out}
+.zoom.on{display:block}
+.zoom img{display:block;margin:24px auto;width:min(1800px,96vw);height:auto;background:#fff}
+.zoom .x{position:fixed;top:12px;right:16px;height:44px;padding:0 16px;border:0;background:#fff;color:#000;font:inherit;cursor:pointer}
+@media(max-width:760px){
+.ut{table-layout:auto;min-width:640px}
+.deck{scroll-behavior:auto}
+.slide{justify-content:flex-start;overflow-y:auto;padding:12px}
+.frame{width:100%;aspect-ratio:auto}
+.frame{container-type:normal}
+.strip{padding:14px 16px}.strip h2{font-size:22px}.strip .pg{font-size:13px}
+.body{padding:16px;font-size:15px;gap:14px;overflow:visible}
+.lead{font-size:16px}
+.zone{padding:12px 14px}.zone h3,.colh{font-size:16px}
+.route,.actors,.uclist,.rels,.cg,.rk,.end,.who2,.flow{grid-template-columns:minmax(0,1fr)}
+.route::before{display:none}
+.st{flex-direction:row;text-align:left;align-items:center;gap:10px}.st .dot{width:36px;height:36px;font-size:16px;border-width:3px;flex:none}
+.st b,.st span,.chips span,.uclist div,.rel,.side,.side .zone h3,.steps li,.steps li .n,.ex div,.cg dt,.cg dd,.rk p,.end .zone p,.qa span,.rels .why,.zone p{font-size:14px}
+.steps li{grid-template-columns:24px minmax(0,1fr)}.ex div{grid-template-columns:30px minmax(0,1fr)}
+.rk .zone{grid-template-columns:70px minmax(0,1fr)}.rk svg{width:70px;height:40px}.rels svg{height:80px}
+.diag{flex-direction:column}.side{width:auto}.ab,.acts .hint,.ab.all{font-size:13px}.ab b{font-size:15px}.zbtn{font-size:12px}.pic{min-height:240px}.pic .zm{font-size:12px}
+.ut,.tr{font-size:13px}.body:has(table){overflow-x:auto}
+.cover{padding:24px 20px;gap:28px}.cover .sub,.cover .meta{font-size:14px}.cover h1{font-size:34px}.cover .two span{font-size:14px;padding:6px 10px}.cover svg{display:none}.cover .who{min-width:120px}
+.qa b{font-size:32px}.ln{font-size:15px}.end .zone h3{font-size:17px}
+.bar .help{display:none}
+}
+</style>
+<nav class="bar" aria-label="슬라이드 이동">
+<button id="prev" aria-label="이전 슬라이드">◀</button>
+<span class="cnt" id="cnt">1 / 12</span>
+<button id="next" aria-label="다음 슬라이드">▶</button>
+<button id="fs">전체 화면</button>
+<span class="help">←/→ 이동 · F 전체 화면</span>
+</nav>
+
+<div class="zoom" id="zoom" role="dialog" aria-label="다이어그램 확대 보기"><button class="x" id="zx">닫기 (Esc)</button><img id="zimg" alt=""><div id="zsvg"></div></div>
+
+<script>
+{
+const deck=document.getElementById('deck');
+const slides=[...deck.querySelectorAll('.slide')];
+const cnt=document.getElementById('cnt');
+let cur=0;
+const go=i=>{cur=Math.max(0,Math.min(slides.length-1,i));deck.scrollTo({left:slides[cur].offsetLeft});show();};
+const show=()=>{cnt.textContent=(cur+1)+' / '+slides.length;if(location.hash!=='#'+slides[cur].id)history.replaceState(null,'','#'+slides[cur].id);};
+let t;
+deck.addEventListener('scroll',()=>{clearTimeout(t);t=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){cur=i;show();}},80);});
+document.getElementById('prev').onclick=()=>go(cur-1);
+document.getElementById('next').onclick=()=>go(cur+1);
+const fs=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+document.getElementById('fs').onclick=fs;
+const zoom=document.getElementById('zoom'),zimg=document.getElementById('zimg');
+const closeZoom=()=>zoom.classList.remove('on');
+const zsvg=document.getElementById('zsvg');
+const openZoom=()=>{zoom.classList.add('on');zoom.scrollTop=0;document.getElementById('zx').focus();};
+deck.querySelectorAll('button.pic').forEach(b=>b.addEventListener('click',()=>{const im=b.querySelector('img');zsvg.innerHTML='';zimg.style.display='';zimg.src=im.src;zimg.alt=im.alt;openZoom();}));
+const ACT={stu:{c:'#1240e0',u:[1,2,3,4,5,6]},tea:{c:'#e8590c',u:[1,3,6,7,8]},aca:{c:'#0f8a4f',u:[1]},noti:{c:'#c2255c',u:[4,6,8]}};
+let sel='';
+const paint=svg=>{
+if(!sel){delete svg.dataset.sel;svg.querySelectorAll('.on').forEach(e=>e.classList.remove('on'));return;}
+const A=ACT[sel];svg.dataset.sel=sel;svg.style.setProperty('--hl',A.c);
+svg.querySelectorAll('.as').forEach(e=>e.classList.toggle('on',e.dataset.a===sel));
+svg.querySelectorAll('.act').forEach(e=>e.classList.toggle('on',e.dataset.a===sel));
+svg.querySelectorAll('.uc').forEach(e=>e.classList.toggle('on',A.u.includes(+e.dataset.uc)));
+svg.querySelectorAll('.rel').forEach(e=>e.classList.toggle('on',e.dataset.ucs.split(',').every(n=>A.u.includes(+n))));
+};
+const ucsvg=document.getElementById('ucsvg');
+const abs=[...document.querySelectorAll('.ab')];
+const pick=a=>{sel=(a===sel)?'':a;paint(ucsvg);const z=zsvg.querySelector('svg');if(z)paint(z);abs.forEach(b=>b.setAttribute('aria-pressed',String(!!sel&&b.dataset.a===sel)));};
+abs.forEach(b=>b.addEventListener('click',()=>pick(b.dataset.a)));
+const bindActs=svg=>svg.querySelectorAll('.act').forEach(g=>{g.addEventListener('click',e=>{e.stopPropagation();pick(g.dataset.a);});g.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();pick(g.dataset.a);}});});
+bindActs(ucsvg);
+document.getElementById('uczoom').addEventListener('click',()=>{const c=ucsvg.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[tabindex]').forEach(e=>e.removeAttribute('tabindex'));zsvg.innerHTML='';zsvg.appendChild(c);bindActs(c);paint(c);zimg.removeAttribute('src');zimg.style.display='none';openZoom();});
+const GRP={top:['User','AIS','NS'],mid:['QR','Rental','Res','Dmg'],side:['Student','Teacher','Device'],enum:['EDevType','EDevStat','ERent']};
+let cmode='',cval='';
+const cpaint=svg=>{
+if(!cmode){delete svg.dataset.sel;svg.querySelectorAll('.on,.pk').forEach(e=>e.classList.remove('on','pk'));return;}
+svg.dataset.sel='1';
+let set;
+if(cmode==='g'){set=new Set(GRP[cval]);svg.querySelectorAll('.cn').forEach(e=>e.classList.toggle('on',e.dataset.e.split(',').some(k=>set.has(k))));}
+else{set=new Set([cval]);svg.querySelectorAll('.cn').forEach(e=>{const ks=e.dataset.e.split(',');const hit=ks.includes(cval);e.classList.toggle('on',hit);if(hit)ks.forEach(k=>set.add(k));});}
+svg.querySelectorAll('.cls').forEach(e=>{e.classList.toggle('on',set.has(e.dataset.k));e.classList.toggle('pk',cmode==='c'&&e.dataset.k===cval);});
+};
+const clssvg=document.getElementById('clssvg');
+const gbs=[...document.querySelectorAll('.gb')];
+const cpick=(m,v)=>{if(!v||(m===cmode&&v===cval)){cmode='';cval='';}else{cmode=m;cval=v;}cpaint(clssvg);const z=zsvg.querySelector('.cld');if(z)cpaint(z);gbs.forEach(b=>b.setAttribute('aria-pressed',String(cmode==='g'&&b.dataset.g===cval)));};
+gbs.forEach(b=>b.addEventListener('click',()=>cpick('g',b.dataset.g)));
+const bindCls=svg=>svg.querySelectorAll('.cls').forEach(g=>{g.addEventListener('click',e=>{e.stopPropagation();cpick('c',g.dataset.k);});g.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();cpick('c',g.dataset.k);}});});
+bindCls(clssvg);
+document.getElementById('clszoom').addEventListener('click',()=>{const c=clssvg.cloneNode(true);c.removeAttribute('id');c.querySelectorAll('[tabindex]').forEach(e=>e.removeAttribute('tabindex'));c.querySelectorAll('marker').forEach(m=>m.parentNode.removeChild(m));zsvg.innerHTML='';zsvg.appendChild(c);bindCls(c);cpaint(c);zimg.removeAttribute('src');zimg.style.display='none';openZoom();});
+zoom.addEventListener('click',closeZoom);
+document.addEventListener('keydown',e=>{
+if(e.target.isContentEditable)return;
+if(zoom.classList.contains('on')){if(e.key==='Escape')closeZoom();return;}
+if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1);}
+else if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();go(cur-1);}
+else if(e.key==='Home')go(0);else if(e.key==='End')go(slides.length-1);
+else if(e.key==='f'||e.key==='F')fs();
+});
+const fromHash=()=>{const i=slides.findIndex(s=>'#'+s.id===location.hash);if(i>=0&&i!==cur){cur=i;deck.scrollTo({left:slides[i].offsetLeft,behavior:'instant'});show();}};
+window.addEventListener('hashchange',fromHash);
+window.addEventListener('resize',()=>deck.scrollTo({left:slides[cur].offsetLeft,behavior:'instant'}));
+fromHash();
+}
+</script>
+</body>
+</html>
